@@ -323,7 +323,9 @@ public:
         if (!spr) { haveCap = false; return; }
 
         // Hook calisiyorsa ikonu HUD'dan once ciz: mermi yazisi (outline'i ile) ustte kalir.
-        if (hooksOk) DrawIcon(spr);
+        // Orijinal rect modunda: sadece oyun orijinal ikonu SON karede gercekten cizdiyse ciz.
+        // Cutscene / HUD kapali durumlarinda orijinal cizilmez, biz de cizmeyiz.
+        if (hooksOk && (!useOriginalRect || haveCap)) DrawIcon(spr);
 
         // Jetpackte kullanilamayan silah elindeyse: HUD cizimi boyunca slotu gecici "yumruk" yap,
         // boylece mermi sayisi cizilmez (yumruk ikonunu zaten hook yutuyor).
@@ -356,6 +358,8 @@ public:
         if (wasSuppressing && accValid) {
             capL = accL; capT = accT; capR = accR; capB = accB;
             haveCap = true;
+        } else if (wasSuppressing) {
+            haveCap = false; // HUD bu karede orijinal ikonu cizmedi (cutscene, HUD kapali vs.)
         }
 
         // Hook kurulamadiysa eski usul: HUD'dan sonra ustune ciz
